@@ -90,3 +90,116 @@ public class test2 extends LinearOpMode {
         }
     }
 }
+
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.hardware.DcMotor;
+
+@Autonomous(name = "BIOBUZZ Pseudo Auto", group = "Autonomous")
+public class BioBuzzPseudoAuto extends LinearOpMode {
+
+    DcMotor frontLeft, frontRight, backLeft, backRight;
+    DcMotor intake, launcher;
+
+    @Override
+    public void runOpMode() {
+
+        frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
+        frontRight = hardwareMap.get(DcMotor.class, "frontRight");
+        backLeft = hardwareMap.get(DcMotor.class, "backLeft");
+        backRight = hardwareMap.get(DcMotor.class, "backRight");
+
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        launcher = hardwareMap.get(DcMotor.class, "launcher");
+
+        frontLeft.setDirection(DcMotor.Direction.REVERSE);
+        backLeft.setDirection(DcMotor.Direction.REVERSE);
+
+        stopRobot();
+
+        telemetry.addLine("BIOBUZZ PSEUDO AUTO READY");
+        telemetry.update();
+
+        waitForStart();
+
+        if (isStopRequested()) return;
+
+        try {
+            shoot();
+
+            waitSeconds(20);
+
+            moveBackward(0.4, 2000);
+
+        } finally {
+            stopRobot();
+        }
+    }
+
+    private void shoot() {
+        if (!opModeIsActive()) return;
+
+        intake.setPower(1.0);
+        launcher.setPower(1.0);
+
+        sleep(3000);
+
+        intake.setPower(0);
+        launcher.setPower(0);
+    }
+
+    private void waitSeconds(double seconds) {
+        sleep((long) (seconds * 1000));
+    }
+
+    private void moveBackward(double power, long duration) {
+        move(-power, 0, 0, duration);
+    }
+
+    private void moveForward(double power, long duration) {
+        move(power, 0, 0, duration);
+    }
+
+    private void move(double y, double x, double rx, long duration) {
+
+        if (!opModeIsActive()) return;
+
+        double fl = y + x + rx;
+        double bl = y - x + rx;
+        double fr = y - x - rx;
+        double br = y + x - rx;
+
+        double max = Math.max(1.0,
+                Math.max(Math.abs(fl),
+                Math.max(Math.abs(bl),
+                Math.max(Math.abs(fr), Math.abs(br)))));
+
+        frontLeft.setPower(fl / max);
+        backLeft.setPower(bl / max);
+        frontRight.setPower(fr / max);
+        backRight.setPower(br / max);
+
+        sleep(duration);
+
+        stopDrive();
+    }
+
+    private void stopDrive() {
+        frontLeft.setPower(0);
+        frontRight.setPower(0);
+        backLeft.setPower(0);
+        backRight.setPower(0);
+    }
+
+    private void stopRobot() {
+        if (frontLeft != null) frontLeft.setPower(0);
+        if (frontRight != null) frontRight.setPower(0);
+        if (backLeft != null) backLeft.setPower(0);
+        if (backRight != null) backRight.setPower(0);
+
+        if (intake != null) intake.setPower(0);
+        if (launcher != null) launcher.setPower(0);
+    }
+}
